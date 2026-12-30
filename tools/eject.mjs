@@ -3,7 +3,7 @@
 //
 
 import fsp from 'fs/promises';
-import { constants } from 'fs';
+import { constants, existsSync } from 'fs';
 import path from 'path';
 import process from 'process';
 import { spawnSync } from 'child_process';
@@ -89,12 +89,36 @@ const createDestDir = async (destDir) => {
 };
 
 /**
+ * Finds this project's local Git exclude file, for ignore rules that aren't in `.gitignore`.
+ * @returns {string|undefined} Absolute path. `undefined` if there is no such file, or if
+ *  this project isn't a Git repo.
+ */
+const getLocalExcludePath = () => {
+  const { status, stdout } = spawnSync(
+    'git',
+    ['rev-parse', '--show-prefix', '--git-path', 'info/exclude'],
+    { cwd: REPO_PATH, encoding: 'utf8' }
+  );
+  const [prefix, excludePath] = (stdout ?? '').split('\n');
+
+  // a prefix means that this project is only a subdirectory of some other repo
+  if (status !== 0 || prefix || !excludePath) {
+    return undefined;
+  }
+
+  const fullPath = path.resolve(REPO_PATH, excludePath);
+  return existsSync(fullPath) ? fullPath : undefined;
+};
+
+/**
  * Lists all files in this project, except those ignored by Git.
  * @param {string} destDir Absolute path to the new, still empty, Git repo.
  * @returns {Array<string>} Paths relative to this project's root.
  * @throws {Error} If Git fails to list the files.
  */
 const listFiles = (destDir) => {
+  const localExcludePath = getLocalExcludePath();
+
   // NOTE: using the new repo's empty index makes all of this project's files 'untracked'
   //  (`--others`), so this also works if this project isn't a Git repo, e.g. if it was
   //  downloaded as an archive
@@ -106,6 +130,7 @@ const listFiles = (destDir) => {
       'ls-files',
       '--others',
       '--exclude-standard',
+      ...(localExcludePath ? [`--exclude-from=${localExcludePath}`] : []),
       '-z', // separate with NUL, and don't quote special characters
     ],
     { cwd: REPO_PATH, encoding: 'utf8' }
