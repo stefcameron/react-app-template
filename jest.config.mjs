@@ -20,7 +20,7 @@ const mkConfig = function () {
     testEnvironment: 'jsdom', // requires separate 'jest-environment-jsdom' package
     globals: {
       // NOTE: these must also be defined in <repo>/src/globals.d.ts (referenced in
-      //  <repo>/tsconfig.json) and in <repo>/.eslintrc.js's `srcGlobals` object
+      //  <repo>/tsconfig.json) and in <repo>/eslint.config.mjs's `bundlerGlobals` object
       WP_BUILD_ENV: 'development',
     },
     transform: {
@@ -41,7 +41,7 @@ const mkConfig = function () {
 
     // NOTE: paths are relative from where Jest is run
     collectCoverageFrom: [
-      'src/**/[^.]*.{js,jsx,ts,tsx}', // ignore .files like .eslintrc.js with `/[^.]` in this glob pattern
+      'src/**/[^.]*.{js,jsx,ts,tsx}', // ignore .files like .prettierrc.js with `/[^.]` in this glob pattern
     ],
     coverageDirectory: './coverage',
     coverageThreshold: {
