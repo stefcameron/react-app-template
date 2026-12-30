@@ -108,7 +108,7 @@ This section is only about the template repo itself.
 
 > 🔺 Don't run `npm run eject` in this repo unless the user asks for a new app or you're testing the script. The destination must be outside the repo and not exist yet: `npm run eject -- ../my-app`.
 
-- Eject copies the working tree, including uncommitted and untracked files, but not what Git ignores. Add generated or private files to [`.gitignore`](.gitignore) to keep them out of new apps.
+- Eject copies the working tree, including uncommitted and untracked files, but not what Git ignores, nor nested Git repos (it names any that it skips). Add generated or private files to [`.gitignore`](.gitignore) to keep them out of new apps.
 - If `git init` or `npm install` fails, eject exits with an error and leaves the new directory as it is.
 - No automated test covers eject. After changing it, run it from a copy of this repo, then run `npm test` in the new app.
 
