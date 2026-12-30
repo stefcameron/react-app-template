@@ -8,6 +8,11 @@
 # Unimportant OS-specific files
 .DS_Store
 
+# Local environment files (may contain secrets)
+.env
+.env.*
+!.env.example
+
 # Debug files
 *.log
 
