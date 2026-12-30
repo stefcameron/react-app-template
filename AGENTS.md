@@ -46,7 +46,7 @@ npm test                   # build, lint, and coverage
 npm run verify             # fmt (writes files), ESLint, and tsc
 ```
 
-[CI](.github/workflows/ci.yml) runs the same checks as `npm test`, through the `ci:*` scripts.
+[CI](.github/workflows/ci.yml) runs the same checks as `npm test`, through the `ci:*` scripts, on the latest stable Node; don't pin a version there.
 
 ## Architecture
 
@@ -81,7 +81,7 @@ No automated test opens the app or runs the bundle.
 1. Use whatever browser automation MCP you have. If you have none, ask the user to install one so that the app can be checked.
 2. Run `PORT=4000 npm start -- --no-open`, choosing a free port, and open http://localhost:4000.
 3. Check that the page renders, that what you changed works, and that the console has no new errors. A 404 for `favicon.ico` is expected.
-4. Stop the server. For a build or dependency change, repeat with the production bundle: `PORT=4000 npx webpack-dev-server --no-open`.
+4. Stop the server. For a build or dependency change, repeat with the production bundle: run `npm run build`, then serve `dist/` with any static file server, such as `python3 -m http.server 4000 --directory dist`. The dev server isn't a substitute, because it also serves `static/`.
 5. Stop the server.
 
 If the app still can't be tested, say so in bold in the PR description: `**🔺 The app could not be tested in a browser.**` The only exception is if the user tells you that they tested it themselves. Never claim that it was tested otherwise.
@@ -94,7 +94,7 @@ If the app still can't be tested, say so in bold in the PR description: `**🔺 
 
 ## Gotchas
 
-- **The production bundle currently crashes on load** with `jsxDEV is not a function`, and no check catches it. Unless `NODE_ENV` is set, Babel compiles JSX for development while Webpack bundles production React. `NODE_ENV=production npm run build` works; so does prefixing the production command above the same way.
+- **The production bundle currently crashes on load** with `jsxDEV is not a function`, and no check catches it. Unless `NODE_ENV` is set, Babel compiles JSX for development while Webpack bundles production React. `NODE_ENV=production npm run build` works.
 - **`npm start` empties `dist/`** and serves from memory. Build again if you need the files.
 - **`static/` isn't part of the build.** Only the dev server serves it. Import assets from source to have them bundled.
 - **`.jsx` files don't build.** ESLint and Jest accept them, but Webpack has no rule for them. Use `.js` or `.tsx`.
