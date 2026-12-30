@@ -7,7 +7,7 @@
     "node": "^22.18.0 || >=24.11.0"
   },
   "scripts": {
-    "build": "webpack",
+    "build": "NODE_ENV=production webpack",
     "build:dev": "NODE_ENV=development webpack",
     "ci:build": "npm run build",
     "ci:lint": "npm run fmt:check && npm run lint",
