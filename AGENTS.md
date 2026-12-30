@@ -52,7 +52,7 @@ npm run verify             # fmt (writes files), ESLint, and tsc
 
 **JavaScript and TypeScript are compiled separately, in both Webpack and Jest.**
 
-|  | `.js` | `.ts`, `.tsx` |
+|  | `.js`, `.jsx` | `.ts`, `.tsx` |
 | --- | --- | --- |
 | Webpack | `babel-loader`, for the browsers in [`babel.config.js`](babel.config.js) | `ts-loader`, type-checked |
 | Jest | `babel-jest` | `ts-jest`, not type-checked |
@@ -94,10 +94,9 @@ If the app still can't be tested, say so in bold in the PR description: `**🔺 
 
 ## Gotchas
 
-- **The production bundle currently crashes on load** with `jsxDEV is not a function`, and no check catches it. Unless `NODE_ENV` is set, Babel compiles JSX for development while Webpack bundles production React. `NODE_ENV=production npm run build` works.
+- **Run Webpack through the npm scripts,** which set `NODE_ENV`. Without it, Babel compiles JSX for development while Webpack bundles production React, and the bundle crashes on load with `jsxDEV is not a function`. No check catches that.
 - **`npm start` empties `dist/`** and serves from memory. Build again if you need the files.
 - **`static/` isn't part of the build.** Only the dev server serves it. Import assets from source to have them bundled.
-- **`.jsx` files don't build.** ESLint and Jest accept them, but Webpack has no rule for them. Use `.js` or `.tsx`.
 - **ESM-only packages** can fail in Jest until you add them to `transformIgnorePatterns` in `jest.config.mjs`, next to `rtvjs`.
 
 ## Maintaining the template
@@ -105,11 +104,13 @@ If the app still can't be tested, say so in bold in the PR description: `**🔺 
 This section is only about the template repo itself.
 
 - Keep the example app minimal. Everything added here ends up in every new app.
-- `npm run eject` copies the repo to a new directory, then runs `git init` and `npm install` there. It changes nothing in the template and rewrites nothing in the copy, not even `package.json`.
+- `npm run eject` runs `git init` in a new directory, copies the repo's files there, then runs `npm install`. It changes nothing in the template and rewrites nothing in the copy, not even `package.json`.
 
-> 🔺 Don't run `npm run eject` in this repo unless the user asks for a new app or you're testing the script. Always pass an absolute path outside the repo that doesn't exist yet: `npm run eject -- /path/to/my-app`. A relative path resolves against `tools/`, so `../my-app` fails and leaves a partial copy inside this repo.
+> 🔺 Don't run `npm run eject` in this repo unless the user asks for a new app or you're testing the script. The destination must be outside the repo and not exist yet: `npm run eject -- ../my-app`.
 
-- Eject skips only `.git`, `coverage`, `dist`, and `node_modules`. It doesn't read `.gitignore`, so other ignored or untracked files, such as a local `.env`, are copied too. Add new generated directories to `ignorePaths` in `tools/eject.mjs`.
+- Eject copies the working tree, including uncommitted and untracked files, but not what Git ignores. Add generated or private files to [`.gitignore`](.gitignore) to keep them out of new apps.
+- If `git init` or `npm install` fails, eject exits with an error and leaves the new directory as it is.
+- No automated test covers eject. After changing it, run it from a copy of this repo, then run `npm test` in the new app.
 
 After ejecting, in the new app:
 
