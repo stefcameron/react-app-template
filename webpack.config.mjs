@@ -3,7 +3,7 @@
 //
 // ENV:
 //
-// - ST_PORT (number): If specified, the dev server will run on the specified port;
+// - PORT (number): If specified, the dev server will run on the specified port;
 //     default is 3000.
 //
 
@@ -83,8 +83,8 @@ const mkConfig = function () {
     },
 
     resolve: {
-      // add `.ts` and `.tsx` as a resolvable extensions
-      extensions: ['.ts', '.tsx', '.js'],
+      // add `.ts`, `.tsx`, and `.jsx` as resolvable extensions
+      extensions: ['.ts', '.tsx', '.js', '.jsx'],
       // add support for TypeScript's fully-qualified ESM imports
       extensionAlias: {
         '.js': ['.js', '.ts'],
@@ -113,7 +113,7 @@ const mkConfig = function () {
     module: {
       rules: [
         {
-          test: /\.m?js$/,
+          test: /\.(mjs|jsx?)$/,
           exclude: /node_modules/,
           use: {
             loader: 'babel-loader',

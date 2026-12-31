@@ -27,7 +27,8 @@ and figure out why it isn't working if something comes up.
 ## Usage
 
 1. Clone this repo.
-2. Run `npm run eject -- DEST_DIR` to copy this project (less ignored paths in `./.gitignore`) into a new directory.
+2. Run `npm run eject -- DEST_DIR` to copy this project (less ignored paths in `./.gitignore`, such as `.env` files) into a new directory.
+    - `DEST_DIR` must not exist yet, and must be outside of this repo. If relative, it's resolved from the current directory.
 3. In this new directory:
     - Git already initialized
     - Dependencies already installed
@@ -36,7 +37,7 @@ and figure out why it isn't working if something comes up.
 
 ## Running
 
-Using the latest stable version of Node (v20) and NPM (v9.6)...
+Using the latest stable version of Node (v24.11 or newer; v22.18 or newer 22.x also works) and NPM (v10 or newer)...
 
 ```bash
 # installs all dependencies
@@ -46,11 +47,11 @@ $ npm install
 $ npm start
 
 # formats the code using Prettier
-$ npm fmt
+$ npm run fmt
 # builds the production bundle
-$ npm build
+$ npm run build
 # builds the development bundle
-$ npm build:dev
+$ npm run build:dev
 ```
 
 > 💬 If your browser doesn't open, please open it manually to `localhost:3000`
